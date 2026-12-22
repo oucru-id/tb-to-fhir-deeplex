@@ -1,7 +1,4 @@
 #!/usr/bin/env python3
-"""Extract per-sample variants, lineage/spoligotype, and target coverage from a Deeplex Myc-TB
-Excel workbook (.xlsx) into structured JSON files aligned with TBtoFHIR.
-"""
 
 import argparse
 import json
