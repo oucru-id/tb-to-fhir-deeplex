@@ -1,4 +1,3 @@
-"""WHO/TB drug-resistance classification and lineage extraction from FHIR Observations."""
 
 import re
 
