@@ -2,3 +2,8 @@ title = "TBtoFHIR-Deeplex"
 
 [extend]
 useDefault = true
+
+[allowlist]
+description = "Historical genome sequence: runs of A/C/G/T in data/H37Rv.fasta match generic key patterns such as AWS access key ids"
+regexes = ['''^[ACGTN]+$''']
+paths = ['''(^|/)data/[^/]+\.fasta$''']
