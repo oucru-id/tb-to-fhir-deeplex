@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-"""Generate human-readable per-sample summary report for Deeplex Myc-TB results."""
 
 import argparse
 import json
