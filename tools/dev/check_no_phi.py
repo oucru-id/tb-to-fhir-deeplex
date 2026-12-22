@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-"""Refuse commits containing PHI, credentials, or untracked non-synthetic Excel workbooks."""
 
 import json
 import re
