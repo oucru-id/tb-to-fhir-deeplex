@@ -1,4 +1,3 @@
-"""FHIR profile abstraction: generic (HL7 Genomics Reporting IG 3.0.0) and satusehat (Kemkes)."""
 
 from tbfhir_resistance import snomed_conclusion_coding
 from tbfhir_terminology import HGVS, LOINC, REFERENCE_SEQUENCE, WHO_GRADE_GROUP
