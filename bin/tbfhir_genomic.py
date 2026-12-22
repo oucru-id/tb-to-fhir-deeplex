@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-"""Build a PHI-free HL7 FHIR R4 Genomics Reporting Bundle (collection) for one Deeplex Myc-TB sample."""
 
 import argparse
 import base64
