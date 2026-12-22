@@ -1,7 +1,4 @@
 #!/usr/bin/env python3
-"""Link PHI-free Deeplex genomic Bundles with external Patient UUID mappings into FHIR
-transaction Bundles (PUT or POST) ready for validation and server upload.
-"""
 
 import argparse
 import copy
