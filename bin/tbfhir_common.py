@@ -1,4 +1,3 @@
-"""Shared identifiers, deterministic URIs, timestamps, and sample lookup helpers."""
 
 import os
 import re
