@@ -1,0 +1,25 @@
+{
+  "resourceType": "CodeSystem",
+  "id": "mtb-lineage-attribute",
+  "url": "http://terminology.spheres.id/CodeSystem/mtb-lineage-attribute",
+  "version": "2.0.0",
+  "name": "MtbLineageAttribute",
+  "title": "M. tuberculosis lineage call attributes",
+  "status": "active",
+  "experimental": false,
+  "publisher": "OUCRU Indonesia - TBtoFHIR",
+  "description": "Attributes of a Deeplex Myc-TB lineage, spoligotype, and sequencing acceptability call.",
+  "caseSensitive": true,
+  "content": "complete",
+  "count": 8,
+  "concept": [
+    {"code": "lineage-species", "display": "Species best match"},
+    {"code": "lineage-fraction", "display": "Primary lineage population fraction"},
+    {"code": "mixed-infection", "display": "Potential mixed infection"},
+    {"code": "minor-lineage", "display": "Minor population lineage"},
+    {"code": "minor-lineage-fraction", "display": "Minor lineage population fraction"},
+    {"code": "spoligotype-octal", "display": "Spoligotype octal code"},
+    {"code": "spoligotype-sit", "display": "Spoligotype international type (SIT)"},
+    {"code": "sequencing-acceptability", "display": "Sequencing result acceptability"}
+  ]
+}

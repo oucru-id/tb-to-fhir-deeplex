@@ -1,0 +1,27 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://raw.githubusercontent.com/oucru-id/tb-to-fhir-deeplex/main/assets/schema_input.json",
+    "title": "TBtoFHIR-Deeplex samplesheet",
+    "description": "One row per Deeplex Myc-TB Excel workbook: batch,deeplex_xlsx",
+    "type": "array",
+    "items": {
+        "type": "object",
+        "properties": {
+            "batch": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,39}$",
+                "errorMessage": "batch: 1-40 letters, digits, '.', '_' or '-', starting with a letter or digit",
+                "meta": ["id"]
+            },
+            "deeplex_xlsx": {
+                "type": "string",
+                "format": "file-path",
+                "exists": true,
+                "pattern": "^\\S+\\.xlsx$",
+                "errorMessage": "deeplex_xlsx must be an existing .xlsx file without spaces"
+            }
+        },
+        "required": ["batch", "deeplex_xlsx"]
+    },
+    "uniqueEntries": ["batch"]
+}

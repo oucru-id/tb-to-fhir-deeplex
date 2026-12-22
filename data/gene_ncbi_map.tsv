@@ -1,0 +1,6 @@
+# gene<TAB>ncbi_gene_id
+# Optional overrides extending the built-in NCBI GeneID map in bin/tbfhir_terminology.py.
+# Unmapped Deeplex genes (currently emitted as text-only):
+#
+#rplC	
+#rrl	
