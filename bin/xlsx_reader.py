@@ -1,9 +1,3 @@
-"""Pure Python standard-library OpenXML (.xlsx) workbook reader.
-
-Reads sheet names, cell values (shared strings, inline strings, numbers, booleans, cached
-formula strings), and optional cell fill colors without external dependencies such as openpyxl
-or pandas. This allows all pipeline processes to run in standard Python BioContainers.
-"""
 
 import posixpath
 import re
