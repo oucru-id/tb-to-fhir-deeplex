@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-"""Fetch full FHIR Patient resource(s) by NIK or UUID using token from $TBFHIR_HOME."""
 
 import argparse
 import json
