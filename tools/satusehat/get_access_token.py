@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-"""Fetch an OAuth2 client-credentials access token and store it in $TBFHIR_HOME (0600)."""
 
 import argparse
 import json
