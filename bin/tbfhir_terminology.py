@@ -1,4 +1,3 @@
-"""Clinical and genomic terminology mappings shared across TBtoFHIR-Deeplex."""
 
 import re
 
