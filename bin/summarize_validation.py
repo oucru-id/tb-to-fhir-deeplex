@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-"""Summarize HAPI FHIR validator JSON OperationOutcome(s) into TSV and passed.txt."""
 
 import argparse
 import json
