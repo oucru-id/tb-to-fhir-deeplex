@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-"""Upload a validated FHIR Bundle using OAuth2 client credentials from Nextflow secrets."""
 
 import argparse
 import json
