@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-"""Query a FHIR server for Patient UUID(s) by Indonesian NIK identifier."""
 
 import argparse
 import json
