@@ -1,154 +1,136 @@
-A Nextflow pipeline for converting Mycobacterium tuberculosis Deeplex Myc-TB Excel genomic data to HL7 FHIR R4 Genomics format (IG v3.0.0). [Full documentation](https://deeplex-tb-to-fhir.readthedocs.io/)
+# TB Deeplex Myc-TB to FHIR Genomics Pipeline
 
-## Installation
+A Nextflow pipeline for converting *Mycobacterium tuberculosis* **Deeplex® Myc-TB** genomic
+results into HL7 FHIR R4 `DiagnosticReport` and genomics `Observation` resources conforming to the
+[HL7 Genomics Reporting IG 3.0.0](https://hl7.org/fhir/uv/genomics-reporting/STU3/).
 
-From the repo
+## Key features
+
+- **Accurate Deeplex extraction**: preserves exact laboratory accessions, extracts allele frequencies (`%`) as LOINC `81258-6`, canonicalizes
+  Deeplex amplicon targets with verified NCBI GeneIDs, aligns multi-drug entries), deduplicates variants across sheets, and filters non-variant placeholders
+  (`wt*`, `uncharact.`).
+- **Configurable resistance calling**:
+  - `--resistance_calling who_and_deeplex` (default): calls resistance for WHO Groups 1–2 (`Assoc w R`
+    / `Assoc w R - Interim`) **or** Tab 1 Deeplex resistance levels (`Resistant`, `High`, `Moderate`,
+    `Low`) matching Deeplex's Resistotype (e.g., `ahpC` promoter variants).
+  - `--resistance_calling who_only`: strict WHO Catalogue Groups 1–2 only.
+- **Coverage-gated 3-state susceptibility panel**: uses the Deeplex `Metrics` sheet (`Mean Depth`,
+  `Coverage Breadth`), per-target `low coverage` flags, and `Sequencing result acceptability`
+  (`+++`/`++`/`+`/`-`/`ND`/`NTM`) to report `Resistant` (`LA6676-6`), `Susceptible` (`LA24225-7`),
+  or `Indeterminate` (`LA9663-1`). Untargeted drugs (`delamanid`, `pretomanid`, `cycloserine`) and
+  inadequately covered targets are always reported **Indeterminate**.
+- **Structured lineage & mixed-infection reporting**: parses primary/minor populations, population
+  fractions, mixed-infection flags, spoligotype (octal / SIT), and sequencing acceptability into
+  FHIR-valid codes and components.
+
+## Requirements
+
+You need [Nextflow](https://www.nextflow.io/) ≥ 25.04 and **one** of the following:
+
+| Profile | Provides the tools via |
+|---|---|
+| `-profile docker` (or `podman`) | pinned containers (`quay.io/biocontainers/python:3.12.12`, `eclipse-temurin:21-jre`) |
+| `-profile singularity` (or `apptainer`) | the same images on HPC |
+| `-profile conda` (or `mamba`) | pinned `conda-forge` Python 3.12 + OpenJDK 21 |
+| none | `python3` (≥ 3.10, stdlib only) and `java` (≥ 17) on `PATH` |
+
+## Quick start
+
 ```bash
 git clone https://github.com/oucru-id/tb-to-fhir-deeplex.git
 cd tb-to-fhir-deeplex
-```
-From the Docker
-```bash
-docker pull robind1/tb-to-fhir-deeplex:v1.4.1
-```
 
-## Directory Structure
+# verify wiring (no containers or tools needed)
+nextflow run . -profile test_stub -stub-run
 
-```
-tb-to-fhir-deeplex
-├── main.nf                          # Main workflow
-├── nextflow.config                  # Configuration
-├── workflows/
-│   ├── deeplex.nf                   # Deeplex processing
-│   ├── upload_fhir.nf               # FHIR uploader
-│   └── utils.nf                     # Utility functions
-├── scripts/
-│   ├── xlsx_json_converter.py       # Deeplex to FHIR converter
-│   ├── merge_clinical_deeplex.py    # DiagnosticReport data merge
-│   └── get_versions.py              # Version collection
-│   └── upload_fhir.py               # FHIR uploader
-│   └── get_access_token.py          # Standalone script to get the access token to FHIR server
-│   └── get_patient_by_nik.py        # Standalone script to get patient UUID
-└── data/
-│   ├── Deeplex/
-│   └── access_token.json              # Access token generated
-│   └── input_sso.json                 # SSO info to generate token
-│   └── sampletopatientid_mapping.csv  # Mapping patient UUID with Deeplex's sample ID 
+# end-to-end synthetic Deeplex test with HAPI FHIR Validator
+nextflow run . -profile test,docker
 ```
 
-## Input Data
+## Input
 
-### Deeplex Files
+### Samplesheet (recommended)
 
-Place Excel files in `data/Deeplex/` directory
-
-## Setup
-
-Create and activate a virtual environment before using the CLI scripts:
+```csv
+batch,deeplex_xlsx
+run01,/data/deeplex_run_01.xlsx
+run02,/data/deeplex_run_02.xlsx
+```
 
 ```bash
-python3 -m venv venv
-source venv/bin/activate
+nextflow run oucru-id/tb-to-fhir-deeplex --input samplesheet.csv --outdir results -profile docker
 ```
 
-## Usage
-
-### Get Access Token to FHIR Server
-> Fill the input_sso.json first
-```bash
-python3 scripts/get_access_token.py
-```
-
-### Basic Run
+### Directory mode
 
 ```bash
-nextflow run main.nf
+nextflow run . --deeplex_dir /data/Deeplex --outdir results -profile docker
 ```
 
-### Search for Patient UUID
-> Get the access token first
-```bash
-python scripts/get_patient_by_nik.py --nik 1234567890 --fhir_base_url "https://<BASE_URL>/fhir"
-```
+Sample IDs inside workbooks must match `^[A-Za-z0-9][A-Za-z0-9._-]{0,39}$` (use laboratory
+accessions).
 
-### Run and Upload to FHIR Server
-> Get the access token and fill the patient UUID mapping first before running the pipeline
-```bash
-nextflow run main.nf \
-  --fhir_server_url "https://<BASE_URL>/fhir"
-```
-## Usage (Docker)
+## FHIR output
 
-### Get Access Token to FHIR Server
-> Fill the input_sso.json first
-```bash
-docker run --rm \
-  -v /your/host/data:/pipeline/data \
-  robind1/tb-to-fhir-deeplex:v1.4.1 \
-  get-token --sso /pipeline/data/input_sso.json --out /pipeline/data/access_token.json
-```
+This pipeline outputs **Deeplex FHIR + `DiagnosticReport` resources only** (no clinical Patient /
+Specimen / Encounter creation):
 
-### Basic Run
+| Layer | Output | Contains |
+|---|---|---|
+| Genomic (always) | `fhir/genomic/<id>.genomic.fhir.json` | PHI-free `collection` Bundle: `DiagnosticReport`, variant / susceptibility-panel / region-studied / lineage `Observation`s, `Device`, `Provenance` (`subject: Patient/<id>-patient`). |
+| Linked transaction (optional, with `--patient_mapping` or `--external_refs`) | `fhir/bundle/<id>.bundle.fhir.json` | FHIR `transaction` Bundle (`PUT` or `POST`) rewriting `subject` to an existing server `Patient/<uuid>` and resolving all internal references to `urn:uuid:...`. |
+
+### Linking to pre-existing server Patient UUIDs
+
+Provide a CSV (`sample_id,patient_uuid`; template in `assets/patient_mapping_template.csv`) or JSON
+(`{fhir_id: {"Patient": "<server uuid>"}}`):
 
 ```bash
-docker run --rm \
-  -v /your/host/data:/pipeline/data \
-  -v /your/host/results:/pipeline/results \
-  robind1/tb-to-fhir-deeplex:v1.4.1 \
-  run main.nf
+nextflow run . \
+  --deeplex_dir /data/Deeplex \
+  --patient_mapping /site/sampletopatientid_mapping.csv \
+  --fhir_profile satusehat \
+  --outdir results
 ```
 
-### Search for Patient UUID
-> Get the access token first
+### Upload
+
+Upload runs only when `--fhir_server_url` is set, and only for linked transaction bundles that
+passed validation. Credentials are stored as Nextflow secrets:
+
 ```bash
-docker run --rm \
-  -v /your/host/data:/pipeline/data \
-  robind1/tb-to-fhir-deeplex:v1.4.1 \
-  get-patient \
-  --nik 1234567890 \
-  --fhir_base_url "https://<BASE_URL>/fhir"
+nextflow secrets set TBFHIR_CLIENT_ID     '<client id>'
+nextflow secrets set TBFHIR_CLIENT_SECRET '<client secret>'
+
+nextflow run . \
+  --input samplesheet.csv \
+  --patient_mapping /site/sampletopatientid_mapping.csv \
+  --fhir_profile satusehat \
+  --fhir_server_url https://<server>/fhir \
+  --fhir_auth_url https://<sso>/realms/<realm>
 ```
 
-### Run and Upload to FHIR Server
-> Get the access token and fill the patient UUID mapping first before running the pipeline
-```bash
-docker run --rm \
-  -v /your/host/data:/pipeline/data \
-  -v /your/host/results:/pipeline/results \
-  robind1/tb-to-fhir-deeplex:v1.4.1 \
-  run main.nf --fhir_server_url "https://<BASE_URL>/fhir"
-```
+Standalone token and Patient UUID lookup helpers are in `tools/satusehat/` and store
+tokens in `$TBFHIR_HOME`.
 
-## Drug Resistance Classification
+## Output structure
 
-The `DiagnosticReport` conclusion is derived using the following order:
-
-| Classification | Criteria |
-|---|---|
-| XDR-TB | MDR/RR + Fluoroquinolone resistance + Group A drug resistance |
-| Pre-XDR-TB | MDR/RR + Fluoroquinolone resistance |
-| MDR-TB | Resistance to both Isoniazid and Rifampicin |
-| RR-TB | Rifampicin resistance only |
-| HR-TB | Isoniazid resistance only |
-| Mono-resistant | Single drug resistance (Streptomycin, Ethionamide, Pyrazinamide, Ethambutol, or Ciprofloxacin) |
-| Drug-resistant | Any other resistance combination |
-| Sensitive | No resistance detected |
-
-## Output Structure
-
-```
+```text
 results/
-├── fhir_deeplex/                      # Deeplex-derived FHIR
-│   └── deeplex_batch_001.json
-├── fhir_deeplex_merged/               # Deeplex FHIR + DiagnosticReport
-│   └── deeplex_batch_001.merged.fhir.json
-├── fhir_upload/                       # Uploaded FHIR responses
-│   └── deeplex_batch_001.merged.fhir.upload.json
-└── runningstat/                       # Nextflow execution reports
-    ├── execution.html
-    ├── timeline.html
-    └── dag.html
+├── pipeline_info/          execution report, timeline, trace, DAG, software_versions.yml
+├── qc/
+│   ├── extraction_summary.tsv
+│   └── coverage/           <id>.coverage.json
+├── variants/               <id>.variants.json
+├── lineage/                <id>.lineage.json
+├── reports/                <id>.summary_report.txt
+└── fhir/
+    ├── genomic/            <id>.genomic.fhir.json           
+    ├── bundle/             <id>.bundle.fhir.json, link_summary.tsv
+    ├── validation/         validation_summary.tsv, validation_<n>.json
+    └── upload/             <id>.bundle.upload.json
 ```
 
 ## Support
+
 [GitHub Issues](https://github.com/oucru-id/tb-to-fhir-deeplex/issues)

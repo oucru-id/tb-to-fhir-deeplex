@@ -1,0 +1,23 @@
+{
+  "resourceType": "CodeSystem",
+  "id": "tbfhir-observation-code",
+  "url": "http://terminology.spheres.id/CodeSystem/tbfhir-observation-code",
+  "version": "2.0.0",
+  "name": "TbfhirObservationCode",
+  "title": "TBtoFHIR observation component codes",
+  "status": "active",
+  "experimental": false,
+  "publisher": "OUCRU Indonesia - TBtoFHIR",
+  "description": "Codes for TB genomic and Deeplex Myc-TB observation components that have no LOINC or Genomics Reporting IG code.",
+  "caseSensitive": true,
+  "content": "complete",
+  "count": 6,
+  "concept": [
+    {"code": "coverage-breadth", "display": "Fraction of bases at or above the minimum depth"},
+    {"code": "deeplex-codon-change", "display": "Deeplex Myc-TB codon or nucleotide change"},
+    {"code": "deeplex-aa-change", "display": "Deeplex Myc-TB amino acid change"},
+    {"code": "deeplex-amplicon-target", "display": "Deeplex Myc-TB amplicon target"},
+    {"code": "deeplex-variant-category", "display": "Deeplex Myc-TB variant reporting category"},
+    {"code": "deeplex-resistance-level", "display": "Deeplex Myc-TB resistance level"}
+  ]
+}

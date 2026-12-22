@@ -1,0 +1,235 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://raw.githubusercontent.com/oucru-id/tb-to-fhir-deeplex/main/nextflow_schema.json",
+    "title": "oucru-id/tb-to-fhir-deeplex pipeline parameters",
+    "description": "Mycobacterium tuberculosis Deeplex Myc-TB Excel results to HL7 FHIR R4 Genomics reports",
+    "type": "object",
+    "$defs": {
+        "input_output_options": {
+            "title": "Input/output options",
+            "type": "object",
+            "fa_icon": "fas fa-terminal",
+            "description": "Give Deeplex workbooks with --input samplesheet.csv, or with --deeplex_dir.",
+            "properties": {
+                "input": {
+                    "type": "string",
+                    "format": "file-path",
+                    "exists": true,
+                    "schema": "assets/schema_input.json",
+                    "mimetype": "text/csv",
+                    "pattern": "^\\S+\\.csv$",
+                    "description": "Samplesheet CSV with columns batch,deeplex_xlsx."
+                },
+                "deeplex_dir": {
+                    "type": "string",
+                    "format": "directory-path",
+                    "exists": true,
+                    "description": "Directory of Deeplex Myc-TB Excel workbooks (*.xlsx)."
+                },
+                "outdir": {
+                    "type": "string",
+                    "format": "directory-path",
+                    "default": "results",
+                    "description": "Output directory."
+                },
+                "results_dir": {
+                    "type": "string",
+                    "hidden": true,
+                    "description": "Removed in 2.0.0; use --outdir."
+                },
+                "mapping_file": {
+                    "type": "string",
+                    "hidden": true,
+                    "description": "Removed in 2.0.0; use --patient_mapping."
+                }
+            }
+        },
+        "extraction_and_coverage": {
+            "title": "Deeplex extraction and coverage thresholds",
+            "type": "object",
+            "fa_icon": "fas fa-sliders-h",
+            "properties": {
+                "gene_map": {
+                    "type": "string",
+                    "format": "file-path",
+                    "exists": true,
+                    "description": "Optional TSV gene<TAB>NCBI GeneID extending the built-in gene map."
+                },
+                "resistance_calling": {
+                    "type": "string",
+                    "default": "who_and_deeplex",
+                    "enum": ["who_and_deeplex", "who_only"],
+                    "description": "who_and_deeplex (default): call resistance from WHO Groups 1-2 OR Tab-1 Deeplex Resistant/High/Moderate/Low levels. who_only: strict WHO Groups 1-2 only."
+                },
+                "coverage_min_depth": {
+                    "type": "integer",
+                    "default": 10,
+                    "minimum": 1,
+                    "description": "Minimum Deeplex target Mean Depth (Metrics sheet) for a drug to be assessable."
+                },
+                "coverage_min_breadth": {
+                    "type": "number",
+                    "default": 0.95,
+                    "minimum": 0,
+                    "maximum": 1,
+                    "description": "Minimum Deeplex target Coverage Breadth fraction (0..1) for a drug to be assessable."
+                }
+            }
+        },
+        "fhir_output": {
+            "title": "FHIR output",
+            "type": "object",
+            "fa_icon": "fas fa-file-medical",
+            "properties": {
+                "fhir_profile": {
+                    "type": "string",
+                    "default": "generic",
+                    "enum": ["generic", "satusehat"],
+                    "description": "generic: HL7 Genomics Reporting IG 3.0.0 only. satusehat: adds Indonesian Ministry of Health (Kemkes) profiles, tags and codings."
+                },
+                "performer_org_id": {
+                    "type": "string",
+                    "description": "FHIR id of the performing laboratory Organization, used as performer in genomic bundles."
+                },
+                "performer_org_name": {
+                    "type": "string",
+                    "description": "Display name for the performing laboratory."
+                },
+                "identifier_system_base": {
+                    "type": "string",
+                    "format": "uri",
+                    "description": "Base URI for business identifiers in the generic profile (none are emitted if unset)."
+                }
+            }
+        },
+        "patient_linking": {
+            "title": "External Patient UUID linking (optional)",
+            "type": "object",
+            "fa_icon": "fas fa-link",
+            "description": "Link PHI-free Deeplex genomic bundles to pre-existing server Patient UUIDs to produce transaction Bundles.",
+            "properties": {
+                "patient_mapping": {
+                    "type": "string",
+                    "format": "file-path",
+                    "exists": true,
+                    "pattern": "^\\S+\\.csv$",
+                    "description": "CSV with columns sample_id,patient_uuid mapping samples to existing server Patient UUIDs."
+                },
+                "external_refs": {
+                    "type": "string",
+                    "format": "file-path",
+                    "exists": true,
+                    "pattern": "^\\S+\\.json$",
+                    "description": "JSON {fhir_id: {\"Patient\": \"<server uuid>\"}} for resources that already exist on the FHIR server."
+                },
+                "require_mapping": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Fail when a sample has no Patient UUID mapping (default: warn, genomic bundle only)."
+                },
+                "bundle_request_method": {
+                    "type": "string",
+                    "default": "PUT",
+                    "enum": ["PUT", "POST"],
+                    "description": "Transaction Bundle entry request method (PUT or POST)."
+                }
+            }
+        },
+        "fhir_validation": {
+            "title": "FHIR validation",
+            "type": "object",
+            "fa_icon": "fas fa-check-double",
+            "properties": {
+                "skip_fhir_validation": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Do not run the HL7 FHIR validator."
+                },
+                "fhir_validator": {
+                    "type": "string",
+                    "description": "validator_cli.jar: a local path or a URL (default: pinned HAPI FHIR core release)."
+                },
+                "fhir_ig": {
+                    "type": "string",
+                    "default": "hl7.fhir.uv.genomics-reporting#3.0.0",
+                    "description": "Implementation guide package to validate against."
+                },
+                "fhir_tx_server": {
+                    "type": "string",
+                    "default": "n/a",
+                    "description": "Terminology server for code validation; 'n/a' validates offline and sends nothing."
+                },
+                "fail_on_validation_error": {
+                    "type": "boolean",
+                    "description": "Stop the run when a bundle has validation errors (default: true for generic, false for satusehat)."
+                },
+                "fhir_validation_batch_size": {
+                    "type": "integer",
+                    "default": 50,
+                    "minimum": 1,
+                    "description": "Files validated per validator process."
+                }
+            }
+        },
+        "fhir_upload": {
+            "title": "FHIR upload",
+            "type": "object",
+            "fa_icon": "fas fa-cloud-upload-alt",
+            "description": "Credentials are Nextflow secrets (TBFHIR_CLIENT_ID, TBFHIR_CLIENT_SECRET, TBFHIR_API_KEY), never parameters.",
+            "properties": {
+                "fhir_server_url": {
+                    "type": "string",
+                    "format": "uri",
+                    "description": "FHIR server base URL. Upload runs only when this is set."
+                },
+                "fhir_auth_url": {
+                    "type": "string",
+                    "format": "uri",
+                    "description": "OAuth2/OIDC realm URL for the client-credentials token."
+                },
+                "fhir_upload_api_key": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Also send the TBFHIR_API_KEY secret as an X-Api-Key header."
+                }
+            }
+        },
+        "resource_limits": {
+            "title": "Resource limits",
+            "type": "object",
+            "fa_icon": "fas fa-microchip",
+            "properties": {
+                "max_cpus": {
+                    "type": "integer",
+                    "default": 8,
+                    "description": "Most CPUs any task may request."
+                },
+                "max_memory": {
+                    "type": "string",
+                    "default": "8 GB",
+                    "pattern": "^\\d+(\\.\\d+)?\\s*(K|M|G|T)?B$",
+                    "description": "Most memory any task may request, e.g. '8 GB'."
+                },
+                "max_time": {
+                    "type": "string",
+                    "default": "4h",
+                    "description": "Longest any task may run, e.g. '4h'."
+                },
+                "trace_report_suffix": {
+                    "type": "string",
+                    "hidden": true,
+                    "description": "Suffix for pipeline_info report file names (default: start time)."
+                }
+            }
+        }
+    },
+    "allOf": [
+        {"$ref": "#/$defs/input_output_options"},
+        {"$ref": "#/$defs/extraction_and_coverage"},
+        {"$ref": "#/$defs/fhir_output"},
+        {"$ref": "#/$defs/patient_linking"},
+        {"$ref": "#/$defs/fhir_validation"},
+        {"$ref": "#/$defs/fhir_upload"},
+        {"$ref": "#/$defs/resource_limits"}
+    ]
+}

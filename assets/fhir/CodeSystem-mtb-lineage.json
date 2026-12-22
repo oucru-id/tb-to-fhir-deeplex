@@ -1,0 +1,14 @@
+{
+  "resourceType": "CodeSystem",
+  "id": "mtb-lineage",
+  "url": "http://terminology.spheres.id/CodeSystem/mtb-lineage",
+  "version": "2.0.0",
+  "name": "MtbLineage",
+  "title": "M. tuberculosis complex lineages",
+  "status": "active",
+  "experimental": false,
+  "publisher": "OUCRU Indonesia - TBtoFHIR",
+  "description": "Lineage identifiers reported by Deeplex Myc-TB SNP-based lineage subtyping (e.g. lineage2, lineage2.2.1, lineage1.2.2).",
+  "caseSensitive": true,
+  "content": "not-present"
+}

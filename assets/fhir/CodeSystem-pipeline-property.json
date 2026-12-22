@@ -1,0 +1,22 @@
+{
+  "resourceType": "CodeSystem",
+  "id": "pipeline-property",
+  "url": "http://terminology.spheres.id/CodeSystem/pipeline-property",
+  "version": "2.0.0",
+  "name": "PipelineProperty",
+  "title": "TBtoFHIR-Deeplex pipeline properties",
+  "status": "active",
+  "experimental": false,
+  "publisher": "OUCRU Indonesia - TBtoFHIR",
+  "description": "Device.property types recording how the TBtoFHIR-Deeplex pipeline was configured.",
+  "caseSensitive": true,
+  "content": "complete",
+  "count": 5,
+  "concept": [
+    {"code": "source-repository", "display": "Source repository"},
+    {"code": "assay-platform", "display": "Targeted sequencing assay platform"},
+    {"code": "resistance-calling-mode", "display": "Resistance calling mode"},
+    {"code": "coverage-min-depth", "display": "Coverage assessability depth threshold"},
+    {"code": "coverage-min-breadth", "display": "Coverage assessability breadth threshold"}
+  ]
+}
